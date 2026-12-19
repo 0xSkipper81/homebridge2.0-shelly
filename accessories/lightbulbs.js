@@ -4,6 +4,28 @@ module.exports = homebridge => {
   const ColorLightbulbAbility =
     require('../abilities/color-lightbulb')(homebridge)
   const LightbulbAbility = require('../abilities/lightbulb')(homebridge)
+  const WhiteColorLightbulbAbility =
+    require('../abilities/white-color-lightbulb')(homebridge)
+  const {
+    NativeWhiteDriver,
+    MixedWhiteDriver,
+  } = require('../abilities/white-color-lightbulb')
+
+  /**
+   * Returns a driver for lights that can show white with their white LEDs,
+   * or null if the device type is not supported.
+   */
+  const createWhiteDriver = (device, colorMode, config) => {
+    switch (device.type) {
+      case 'SHBLB-1':
+      case 'SHCB-1':
+        return new NativeWhiteDriver(device, colorMode, config.whiteRange)
+      case 'SHRGBW2':
+        return new MixedWhiteDriver(device, colorMode, config.whiteMix)
+      default:
+        return null
+    }
+  }
   const { ShellyAccessory } = require('./base')(homebridge)
 
   class ShellyColorLightbulbAccessory extends ShellyAccessory {
@@ -14,6 +36,18 @@ module.exports = homebridge => {
 
       if (colorMode !== 'rgb' && colorMode !== 'rgbw') {
         throw new Error(`Invalid color mode "${colorMode}"`)
+      }
+
+      const driver = config.colorTemperature === false
+        ? null
+        : createWhiteDriver(device, colorMode, config)
+
+      if (driver) {
+        this.whiteDriver = driver
+        this.abilities.push(new WhiteColorLightbulbAbility(driver, {
+          whiteSaturationThreshold: config.whiteSaturationThreshold,
+        }))
+        return
       }
 
       this.abilities.push(new ColorLightbulbAbility(
@@ -38,6 +72,10 @@ module.exports = homebridge => {
      * has been updated.
      */
     setLight(opts) {
+      if (this.whiteDriver && Object.keys(opts).length === 1 &&
+          Object.prototype.hasOwnProperty.call(opts, 'switch')) {
+        return this.whiteDriver.setSwitch(opts.switch)
+      }
       return this.device.setColor(opts)
     }
 
