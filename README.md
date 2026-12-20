@@ -153,6 +153,32 @@ interface of a device, under *Settings -> Device info -> Device ID*.
 * `"colorMode"` - set to `"rgbw"` (default) to have HomeKit control all four
   channels of the device (R, G, B, and W), or to `"rgb"` to omit the W channel.
 
+#### Color temperature (Shelly Bulb, Color Bulb and RGBW2)
+These lights get a color temperature control in HomeKit in addition to hue and
+saturation. Selecting a color temperature, or white from the color wheel, uses
+the white LEDs instead of mixing white from RGB:
+
+* Shelly Bulb / Color Bulb switch to their native white mode (3000-6500 K).
+* Shelly RGBW2 (color mode) mixes white between a warm and a cold RGBW mix.
+
+Options:
+* `"colorTemperature"` - set to `false` to disable this and use the previous
+  hue/saturation-only behavior.
+* `"whiteSaturationThreshold"` - colors with a saturation at or below this value
+  (0-100) are treated as white. Default: `10`.
+* `"whiteRange"` - Bulb / Color Bulb only: `{ "minKelvin": 3000,
+  "maxKelvin": 6500 }`.
+* `"whiteMix"` - RGBW2 only: the channel values for the warm and the cold end.
+  Defaults:
+  ```json
+  "whiteMix": {
+    "warm": { "kelvin": 2700, "red": 255, "green": 102, "blue": 0, "white": 255 },
+    "cold": { "kelvin": 6500, "red": 255, "green": 255, "blue": 255, "white": 255 }
+  }
+  ```
+  Tip: set the strip to your favorite warm white in the Shelly web interface and
+  copy the values from `http://<ip>/light/0`.
+
 ### Example configuration
 ```json
 "platforms": [

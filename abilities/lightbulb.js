@@ -129,7 +129,8 @@ module.exports = homebridge => {
      * Handles changes from HomeKit to the ColorTemperature characteristic.
      */
     _colorTemperatureSetHandler(newValue, callback) {
-      if (this.colorTemperature !== newValue) {
+      // the device reports Kelvin, HomeKit uses mired
+      if (this._colorTemperatureToHomekit(this.colorTemperature) !== newValue) {
         this._updateDeviceLightDebounced()
       }
 
@@ -214,7 +215,7 @@ module.exports = homebridge => {
 
       this.service
         .getCharacteristic(Characteristic.On)
-        .setValue(this.on)
+        .updateValue(this.on)
     }
 
     /**
@@ -232,7 +233,7 @@ module.exports = homebridge => {
 
       this.service
         .getCharacteristic(Characteristic.Brightness)
-        .setValue(this.brightness)
+        .updateValue(this.brightness)
     }
 
     /**
@@ -250,7 +251,7 @@ module.exports = homebridge => {
 
       this.service
         .getCharacteristic(Characteristic.ColorTemperature)
-        .setValue(this._colorTemperatureToHomekit(this.colorTemperature))
+        .updateValue(this._colorTemperatureToHomekit(this.colorTemperature))
     }
 
     detach() {

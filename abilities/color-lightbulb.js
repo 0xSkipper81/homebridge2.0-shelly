@@ -193,8 +193,8 @@ module.exports = homebridge => {
         this._updateHueSaturation()
 
         this.service
-          .setCharacteristic(Characteristic.Hue, this.hue)
-          .setCharacteristic(Characteristic.Saturation, this.saturation)
+          .updateCharacteristic(Characteristic.Hue, this.hue)
+          .updateCharacteristic(Characteristic.Saturation, this.saturation)
 
         this._hueSaturationTimeout = null
       }, 100)

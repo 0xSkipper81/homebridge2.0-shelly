@@ -104,6 +104,56 @@
                 { "title": "RGBW", "enum": ["rgbw"] }
               ]
             },
+            "colorTemperature": {
+              "title": "Color temperature (white LEDs)",
+              "description": "Adds a color temperature control. White is shown with the white LEDs instead of RGB. Default: enabled for Shelly Bulb, Color Bulb and RGBW2.",
+              "type": "boolean",
+              "default": true
+            },
+            "whiteSaturationThreshold": {
+              "title": "White saturation threshold",
+              "description": "Colors with a saturation at or below this value (0-100) are shown with the white LEDs.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "default": 10
+            },
+            "whiteRange": {
+              "title": "White range (Bulb)",
+              "type": "object",
+              "properties": {
+                "minKelvin": { "title": "Min Kelvin", "type": "integer", "default": 3000 },
+                "maxKelvin": { "title": "Max Kelvin", "type": "integer", "default": 6500 }
+              }
+            },
+            "whiteMix": {
+              "title": "White mix (RGBW2)",
+              "type": "object",
+              "properties": {
+                "warm": {
+                  "title": "Warm white",
+                  "type": "object",
+                  "properties": {
+                    "kelvin": { "title": "Kelvin", "type": "integer", "default": 2700 },
+                    "red": { "title": "Red", "type": "integer", "minimum": 0, "maximum": 255, "default": 255 },
+                    "green": { "title": "Green", "type": "integer", "minimum": 0, "maximum": 255, "default": 102 },
+                    "blue": { "title": "Blue", "type": "integer", "minimum": 0, "maximum": 255, "default": 0 },
+                    "white": { "title": "White", "type": "integer", "minimum": 0, "maximum": 255, "default": 255 }
+                  }
+                },
+                "cold": {
+                  "title": "Cold white",
+                  "type": "object",
+                  "properties": {
+                    "kelvin": { "title": "Kelvin", "type": "integer", "default": 6500 },
+                    "red": { "title": "Red", "type": "integer", "minimum": 0, "maximum": 255, "default": 255 },
+                    "green": { "title": "Green", "type": "integer", "minimum": 0, "maximum": 255, "default": 255 },
+                    "blue": { "title": "Blue", "type": "integer", "minimum": 0, "maximum": 255, "default": 255 },
+                    "white": { "title": "White", "type": "integer", "minimum": 0, "maximum": 255, "default": 255 }
+                  }
+                }
+              }
+            },
             "username": {
               "title": "Username",
               "type": "string"
@@ -162,6 +212,22 @@
             "devices[].type",
             {
               "key": "devices[].colorMode",
+              "condition": { "functionBody": "return model.devices && model.devices[arrayIndices[0]].type === 'colorLightbulb'" }
+            },
+            {
+              "key": "devices[].colorTemperature",
+              "condition": { "functionBody": "return model.devices && model.devices[arrayIndices[0]].type === 'colorLightbulb'" }
+            },
+            {
+              "key": "devices[].whiteSaturationThreshold",
+              "condition": { "functionBody": "return model.devices && model.devices[arrayIndices[0]].type === 'colorLightbulb'" }
+            },
+            {
+              "key": "devices[].whiteRange",
+              "condition": { "functionBody": "return model.devices && model.devices[arrayIndices[0]].type === 'colorLightbulb'" }
+            },
+            {
+              "key": "devices[].whiteMix",
               "condition": { "functionBody": "return model.devices && model.devices[arrayIndices[0]].type === 'colorLightbulb'" }
             },
             {
